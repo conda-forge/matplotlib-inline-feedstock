@@ -1,0 +1,63 @@
+schema_version: 1
+
+context:
+  name: matplotlib-inline
+  version: "0.2.2"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/${{ name | replace('-', '_') }}-${{ version }}.tar.gz
+  sha256: 72f3fe8fce36b70d4a5b612f899090cd0401deddc4ea90e1572b9f4bfb058c79
+
+build:
+  number: 1
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - flit-core >=3.2,<4
+    - pip
+  run:
+    - python >=${{ python_min }}
+    - traitlets
+
+tests:
+  # matplotlib_inline.backend_inline imports matplotlib and IPython at module
+  # level, so the import test needs both installed. They are intentionally NOT
+  # run dependencies: upstream only depends on traitlets, and ipython itself
+  # depends on matplotlib-inline, so we must not depend on either here.
+  #
+  # This is a `script` test rather than a `python` test because the v1 recipe
+  # schema does not allow extra requirements on a `python` test (only
+  # imports / pip_check / python_version). rattler-build 0.81.0 silently drops
+  # a `requirements:` block placed next to `python:`, so the test env ends up
+  # without matplotlib.
+  - script:
+      - python -c "import matplotlib_inline"
+      - python -c "import matplotlib_inline.backend_inline"
+      - pip check
+    requirements:
+      run:
+        - python ${{ python_min }}.*
+        - pip
+        - matplotlib-base
+        - ipython
+
+about:
+  license: BSD-3-Clause
+  license_file: LICENSE
+  summary: Inline Matplotlib backend for Jupyter
+  homepage: https://github.com/ipython/matplotlib-inline
+  repository: https://github.com/ipython/matplotlib-inline
+
+extra:
+  recipe-maintainers:
+    - Carreau
+    - SylvainCorlay
+    - martinRenou
+    - fperez
